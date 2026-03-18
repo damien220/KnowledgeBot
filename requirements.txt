@@ -1,0 +1,146 @@
+# Knowledge Lookup Bot - Phase 1 Requirements
+# Base MCP Server (install from wheel)
+# pip install ../mcp_server-1.0.0-py3-none-any.whl
+
+# ============================================================================
+# Core Dependencies (REQUIRED for Week 2 Modules)
+# ============================================================================
+
+# Configuration & Environment
+python-dotenv>=1.0.0          # Environment variable management (all modules)
+
+# Data Validation & Models
+pydantic>=2.5.0,<3.0.0        # Data validation (aligned with MCP Server v1.0.0)
+typing-extensions>=4.8.0      # Type hints backport
+
+# ============================================================================
+# RAG Engine Dependencies (REQUIRED for Week 2)
+# ============================================================================
+
+# Vector Database (vector_store.py)
+chromadb>=0.4.18,<0.6.0       # Vector database for embeddings storage
+# Note: ChromaDB 0.5.x has breaking changes, keeping 0.4.x for stability
+
+# Embedding Generation (embeddings.py)
+sentence-transformers>=2.2.2,<3.0.0  # Sentence embedding models
+torch>=2.0.0,<3.0.0           # PyTorch (required by sentence-transformers)
+transformers>=4.30.0,<5.0.0   # Hugging Face transformers (required by sentence-transformers)
+numpy>=1.24.0,<2.0.0          # Numerical computing (required by embeddings)
+# Note: sentence-transformers 3.x has breaking changes, using 2.x for stability
+
+# Optional: For advanced chunking strategies (future)
+# nltk>=3.8.1                 # Natural language processing
+# spacy>=3.7.0                # Advanced NLP (optional)
+
+# ============================================================================
+# Web Framework & API (Week 3)
+# ============================================================================
+fastapi>=0.104.0,<0.110.0     # Modern async web framework
+uvicorn[standard]>=0.24.0,<0.30.0  # ASGI server with auto-reload
+python-multipart>=0.0.6       # File upload support
+websockets>=12.0              # WebSocket support
+pydantic-settings>=2.1.0      # Settings management
+email-validator>=2.1.0        # Email validation for user management
+
+# ============================================================================
+# LLM Integration - Online & Offline (REQUIRED for Week 2: llm_client.py)
+# ============================================================================
+
+# Online LLM Providers
+openai>=1.6.0,<2.0.0          # OpenAI API client (GPT-4, GPT-3.5)
+anthropic>=0.8.0,<1.0.0       # Anthropic Claude API (Claude-3 family)
+
+# Offline LLM Provider
+ollama>=0.1.0,<1.0.0          # Ollama Python client for local models
+# Supported models: llama3, mistral, phi3, etc.
+
+# Token Management (optional enhancement)
+tiktoken>=0.5.2,<1.0.0        # Token counting for OpenAI models
+
+# Optional: LangChain integration (not used in base implementation)
+# langchain>=0.1.0            # RAG framework
+# langchain-community>=0.0.10 # Community integrations
+# langchain-openai>=0.0.2     # OpenAI integration
+# langchain-ollama>=0.0.1     # Ollama integration
+
+# ============================================================================
+# Document Processing (REQUIRED for Week 2: pdf_processor.py)
+# ============================================================================
+
+# PDF Processing
+pypdf>=3.17.0,<4.0.0          # Primary PDF text extraction
+pdfplumber>=0.10.3,<0.12.0    # Advanced PDF processing (fallback)
+# Note: Both libraries used for robustness - pypdf first, pdfplumber as fallback
+
+# Future Document Types (Phase 2)
+python-docx>=1.1.0            # DOCX processing (not yet implemented)
+beautifulsoup4>=4.12.0        # HTML processing (not yet implemented)
+lxml>=4.9.0                   # XML/HTML parsing (not yet implemented)
+python-magic>=0.4.27          # File type detection
+chardet>=5.2.0                # Character encoding detection
+
+# ============================================================================
+# HTTP & Async Utilities (Week 2: asyncio operations)
+# ============================================================================
+httpx>=0.25.0,<0.28.0         # Async HTTP client (for future API calls)
+aiofiles>=23.2.0,<24.0.0      # Async file operations (document_upload_tool.py)
+
+# ============================================================================
+# UI Framework (Week 4)
+# ============================================================================
+streamlit>=1.29.0,<2.0.0      # Rapid UI development (not yet implemented)
+plotly>=5.18.0,<6.0.0         # Interactive visualizations (not yet implemented)
+pandas>=2.1.0,<3.0.0          # Data manipulation for UI (not yet implemented)
+
+# ============================================================================
+# Database & Caching (Phase 3+)
+# ============================================================================
+# redis>=5.0.0                # Redis client for caching (Phase 3)
+# hiredis>=2.2.0              # Redis performance boost (Phase 3)
+
+# ============================================================================
+# Authentication & Security (Phase 4)
+# ============================================================================
+# python-jose[cryptography]>=3.3.0  # JWT token handling
+# passlib[bcrypt]>=1.7.4            # Password hashing
+# bcrypt>=4.1.0                     # Bcrypt algorithm
+
+# ============================================================================
+# Logging & Monitoring (Uses MCP Server's logger)
+# ============================================================================
+# Note: Logging handled by MCP Server's core/logger.py
+# Optional: Additional logging utilities for production
+# structlog>=23.2.0           # Structured logging
+# python-json-logger>=2.0.7   # JSON log formatting
+
+# ============================================================================
+# Testing (Recommended for Development)
+# ============================================================================
+pytest>=7.4.0,<9.0.0          # Testing framework
+pytest-asyncio>=0.21.0,<0.24.0  # Async test support (REQUIRED for async modules)
+pytest-cov>=4.1.0,<6.0.0      # Coverage reporting
+pytest-mock>=3.12.0,<4.0.0    # Mocking support
+faker>=20.0.0,<27.0.0         # Test data generation
+
+# ============================================================================
+# Development Tools (Optional)
+# ============================================================================
+black>=23.11.0,<25.0.0        # Code formatting
+ruff>=0.1.6,<0.7.0            # Fast linting
+mypy>=1.7.0,<2.0.0            # Static type checking
+pre-commit>=3.5.0,<4.0.0      # Git hooks
+
+# ============================================================================
+# Performance & Optimization
+# ============================================================================
+orjson>=3.9.10,<4.0.0         # Fast JSON serialization (optional)
+
+# ============================================================================
+# Summary of Week 2 REQUIRED Dependencies
+# ============================================================================
+# Core: python-dotenv, pydantic, typing-extensions
+# RAG Engine: chromadb, sentence-transformers, torch, transformers, numpy
+# LLM: openai, anthropic, ollama
+# Document Processing: pypdf, pdfplumber
+# Async: aiofiles
+# Testing: pytest, pytest-asyncio

@@ -1,0 +1,129 @@
+# ============================================================================
+# Knowledge Bot - Docker Compose
+# ============================================================================
+# Services:
+#   api  - FastAPI backend served by uvicorn (port 8000)
+#   ui   - Streamlit frontend (port 8501)
+#
+# Usage:
+#   1. Copy .env.example to .env and fill in your settings.
+#   2. docker compose up --build
+#   3. Open http://localhost:8501 for the UI
+#      Open http://localhost:8000/docs for the API docs
+#
+# Offline LLM (Ollama):
+#   If LLM_MODE=offline, make sure Ollama is reachable.
+#   Option A – run Ollama on the host:
+#     Set OLLAMA_BASE_URL=http://host.docker.internal:11434
+#   Option B – uncomment the ollama service below.
+# ============================================================================
+
+services:
+
+  # --------------------------------------------------------------------------
+  # API Service – FastAPI + uvicorn
+  # --------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: knowledgebot:latest
+    container_name: knowledgebot-api
+    command: >
+      uvicorn src.web_api.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 1
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Override specific settings for the container environment
+      API_HOST: "0.0.0.0"
+      API_PORT: "8000"
+      API_RELOAD: "false"
+      # Allow requests from the browser via the Streamlit UI (served at :8501)
+      CORS_ORIGINS: '["http://localhost:8501", "http://ui:8501"]'
+      # Persist data inside the named volume (mounted at /app/data)
+      CHROMA_PERSIST_DIRECTORY: "/app/data/vector_db"
+      DOCUMENT_STORAGE_PATH: "/app/data/documents"
+      DATABASE_URL: "sqlite:////app/data/knowledge_bot.db"
+      LOG_DIR: "/app/logs"
+    volumes:
+      - kb_data:/app/data
+      - kb_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # --------------------------------------------------------------------------
+  # UI Service – Streamlit
+  # --------------------------------------------------------------------------
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: knowledgebot:latest
+    container_name: knowledgebot-ui
+    command: >
+      streamlit run ui/app.py
+      --server.port 8501
+      --server.address 0.0.0.0
+      --server.headless true
+      --browser.gatherUsageStats false
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      # Point the UI's API client at the api service inside the Docker network
+      API_BASE_URL: "http://api:8000"
+      STREAMLIT_SERVER_PORT: "8501"
+      STREAMLIT_SERVER_ADDRESS: "0.0.0.0"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+      LOG_DIR: "/app/logs"
+    volumes:
+      - kb_logs:/app/logs
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # --------------------------------------------------------------------------
+  # (Optional) Ollama – local LLM server
+  # --------------------------------------------------------------------------
+  # Uncomment this service if you want to run Ollama inside Docker.
+  # After first start, pull the desired model:
+  #   docker compose exec ollama ollama pull llama3:latest
+  # Then set in .env:
+  #   LLM_MODE=offline
+  #   OLLAMA_BASE_URL=http://ollama:11434
+  #
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: knowledgebot-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_models:/root/.ollama
+  #   restart: unless-stopped
+
+# ============================================================================
+# Named Volumes
+# ============================================================================
+volumes:
+  # Shared persistent storage for documents, vector DB, and SQLite database
+  kb_data:
+    driver: local
+  # Shared log directory
+  kb_logs:
+    driver: local
+  # Uncomment if using the Ollama service above
+  # ollama_models:
+  #   driver: local
